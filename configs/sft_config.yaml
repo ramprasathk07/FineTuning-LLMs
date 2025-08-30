@@ -1,0 +1,63 @@
+# config.yaml
+
+# model & I/O
+model_name_or_path: "Qwen/Qwen2.5-1.5B-Instruct"
+output_dir: "checkpoints/demo/sft"
+trust_remote_code: true
+dataset_file: "ReasoningTransferability/math_sft_40K"
+is_huggingface_dataset: true
+dataset_size: -1
+seed: 42
+test_file: "test_questions_array.json"
+test_question: null              # set a string here to run single-question inference
+inference_output: "inference.md"
+gpu_ids: "0"
+load_in_8bit: true 
+
+training_type: "sft"              # choices: "sft", "qgen", "both"
+mode: "train"                    # choices: "train", "inference", "both"
+
+# ---------------------
+# Optimization
+# ---------------------
+num_train_epochs: 25             # Lower epochs, more batch, larger dataset
+per_device_train_batch_size: 8         # Use larger batch to leverage memory
+gradient_accumulation_steps: 4         # Effective batch size = 32
+learning_rate: 3e-5                    # Slightly higher for LoRA
+lr_scheduler_type: cosine              # Optional: use cosine decay
+warmup_steps: 500                      # Warmup to stabilize early steps
+
+# ---------------------
+# LoRA Config
+# ---------------------
+lora_r: 16                             # More capacity (MI300 can handle this)
+lora_alpha: 32
+lora_dropout: 0.05
+
+# ---------------------
+# Sequence lengths & sampling
+# ---------------------
+max_seq_length: 32000                   # Reasoning tasks rarely need 12k+
+max_prompt_length: 32000                # Trim to realistic prompt length
+temperature: 0.7
+top_k: 50                              # Optional: for sampling during eval
+top_p: 0.95                            # Optional: top-p nucleus sampling
+
+# ---------------------
+# Dataloader
+# ---------------------
+batch_size: 16                         # Global batch (for eval, not training)
+shuffle: true
+pin_memory: true
+num_workers: 4
+
+# ---------------------
+# vLLM / memory config
+# ---------------------
+vllm_gpu_memory_utilization: 0.95      # Maximize GPU memory usage
+dtype: bfloat16    
+
+# Weights & Biases
+disable_wandb: false
+wandb_project: "AMD_SFT7"
+wandb_run_name: "run_29_08_2025" # set a string here if you want a custom run name
